@@ -2,6 +2,7 @@ import Link from 'next/link';
 import TopBar from './TopBar';
 import TrackView from './TrackView';
 import { currentInvoice, partnerInvoices, type InvoiceStatus } from '@/lib/billingo';
+import { demoInvoices } from '@/lib/demo';
 
 export type PortalTab = 'naptar' | 'brief' | 'hirdetesek' | 'csomag' | 'szamla';
 
@@ -36,17 +37,20 @@ export default async function PortalShell({
   base: string;
   userName: string;
   clientName: string;
-  clientRow?: { billingo_partner_id?: number | null; ad_invoices_url?: string | null; portal_mode?: string | null };
+  clientRow?: { billingo_partner_id?: number | null; ad_invoices_url?: string | null; portal_mode?: string | null; is_demo?: boolean };
   preview?: { backHref: string };
   children: React.ReactNode;
 }) {
   // Aktuális számla állapota a menühöz (sárga: fizetésre vár, piros: lejárt, zöld: kifizetve)
   let inv: InvoiceStatus | null = null;
-  if (clientRow?.billingo_partner_id) {
+  const demo = Boolean(clientRow?.is_demo);
+  if (demo) {
+    inv = currentInvoice(demoInvoices())?.status ?? null;
+  } else if (clientRow?.billingo_partner_id) {
     const list = await partnerInvoices(clientRow.billingo_partner_id);
     inv = list ? currentInvoice(list)?.status ?? null : null;
   }
-  const showInvoices = Boolean(clientRow?.billingo_partner_id || clientRow?.ad_invoices_url);
+  const showInvoices = demo || Boolean(clientRow?.billingo_partner_id || clientRow?.ad_invoices_url);
   // Videós jóváhagyási mód: csak Tartalmak, Csomagom, Aktuális számlám
   const videoMode = clientRow?.portal_mode === 'video';
   const baseTabs = videoMode
@@ -77,7 +81,7 @@ export default async function PortalShell({
       {preview && (
         <div className="wrap" style={{ paddingBottom: 0, paddingTop: 20 }}>
           <div className="notice row between">
-            <span className="small">Előnézet: így látja {clientName} a portált.</span>
+            <span className="small">{demo ? 'Demó felület kitalált adatokkal. Csak te látod, bemutatóhoz.' : `Előnézet: így látja ${clientName} a portált.`}</span>
             <Link className="btn btn-ghost btn-sm" href={preview.backHref}>Vissza a szerkesztéshez</Link>
           </div>
         </div>

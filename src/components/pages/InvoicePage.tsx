@@ -2,6 +2,7 @@ import { formatFt } from '@/lib/format';
 import { getPortalCtx } from '@/lib/portal';
 import { billingoConfigured, currentInvoice, partnerInvoices, type Invoice, type InvoiceStatus } from '@/lib/billingo';
 import PortalShell, { NoClient } from '@/components/PortalShell';
+import { demoInvoices } from '@/lib/demo';
 
 const LABEL: Record<InvoiceStatus, string> = { open: 'Fizetésre vár', overdue: 'Lejárt', paid: 'Kifizetve' };
 
@@ -17,10 +18,11 @@ export default async function InvoicePage({ previewId }: { previewId?: string })
   const ctx = await getPortalCtx(previewId);
   if (!ctx) return <NoClient userName="" />;
   const { client, clientId } = ctx;
+  const demo = Boolean(client.is_demo);
   const partnerId = client.billingo_partner_id ?? null;
-  const list = partnerId ? await partnerInvoices(partnerId) : null;
+  const list = demo ? demoInvoices() : partnerId ? await partnerInvoices(partnerId) : null;
   const cur = list ? currentInvoice(list) : null;
-  const pdfHref = (id: number) => `/szamla/pdf/${id}${ctx.mode === 'preview' ? `?client=${clientId}` : ''}`;
+  const pdfHref = (id: number) => demo ? `/szamla/demo?id=${id}` : `/szamla/pdf/${id}${ctx.mode === 'preview' ? `?client=${clientId}` : ''}`;
 
   return (
     <PortalShell
@@ -86,15 +88,21 @@ export default async function InvoicePage({ previewId }: { previewId?: string })
           </div>
         )}
 
-        {client.ad_invoices_url && (
+        {(client.ad_invoices_url || demo) && (
           <div className="card stack">
             <span className="eyebrow">Hirdetési számlák</span>
             <p className="small muted" style={{ margin: 0 }}>
               A Meta és a Google hirdetési számláit egy Google Drive mappában gyűjtjük neked. Itt bármikor megtalálod és letöltheted őket.
             </p>
-            <a className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} href={client.ad_invoices_url} target="_blank" rel="noreferrer">
-              Hirdetési számlák megnyitása (Google Drive)
-            </a>
+            {demo ? (
+              <span className="btn btn-ghost" style={{ alignSelf: 'flex-start', cursor: 'default' }} title="Demó: élesben itt nyílik meg az ügyfél Drive mappája">
+                Hirdetési számlák megnyitása (Google Drive)
+              </span>
+            ) : (
+              <a className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} href={client.ad_invoices_url ?? undefined} target="_blank" rel="noreferrer">
+                Hirdetési számlák megnyitása (Google Drive)
+              </a>
+            )}
           </div>
         )}
       </div>

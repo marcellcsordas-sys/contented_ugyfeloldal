@@ -3,11 +3,11 @@ import { requireAdmin } from '@/lib/session';
 import { currentMonthKey, formatShortDate, monthLabel, monthRange, shiftMonth } from '@/lib/format';
 import { briefDeadline } from '@/lib/brief';
 import TopBar from '@/components/TopBar';
-import { createClientAction } from './actions';
+import { createClientAction, resetDemoAction } from './actions';
 import HandledButton from '@/components/admin/HandledButton';
 import { fmtTime } from '@/components/admin/ActivityCard';
 
-type Row = { id: string; name: string; contact_name: string | null };
+type Row = { id: string; name: string; contact_name: string | null; is_demo: boolean };
 type PostRow = { client_id: string; status: string };
 type Req = { id: string; created_at: string; client_id: string; offers: { title: string } | null };
 
@@ -21,8 +21,8 @@ export default async function AdminHome() {
   const dl = briefDeadline(briefMonth);
   const dlText = `${monthLabel(`${dl.getFullYear()}-${String(dl.getMonth() + 1).padStart(2, '0')}`).name} ${dl.getDate()}.`;
 
-  const [{ data: clients }, { data: posts }, { data: reqs }, { data: briefs }, { data: acts }] = await Promise.all([
-    supabase.from('clients').select('id, name, contact_name').order('name').returns<Row[]>(),
+  const [{ data: allClients }, { data: posts }, { data: reqs }, { data: briefs }, { data: acts }] = await Promise.all([
+    supabase.from('clients').select('id, name, contact_name, is_demo').order('name').returns<Row[]>(),
     supabase.from('posts').select('client_id, status').gte('publish_date', start).lt('publish_date', end).returns<PostRow[]>(),
     supabase.from('offer_requests').select('id, created_at, client_id, offers(title)').eq('handled', false)
       .order('created_at', { ascending: false }).returns<Req[]>(),
@@ -31,11 +31,15 @@ export default async function AdminHome() {
     supabase.from('activity_log').select('client_id, created_at').gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString())
       .order('created_at', { ascending: false }).limit(2000).returns<{ client_id: string; created_at: string }[]>(),
   ]);
+  // A demó ügyfél nem számít bele az ügyfélszámokba, külön kártyán érhető el
+  const demo = (allClients ?? []).find((c) => c.is_demo) ?? null;
+  const clients = (allClients ?? []).filter((c) => !c.is_demo);
   const lastAct = (id: string) => (acts ?? []).find((a) => a.client_id === id)?.created_at;
   const briefOf = (id: string) => (briefs ?? []).find((b) => b.client_id === id);
   const doneCount = (clients ?? []).filter((c) => briefOf(c.id)?.submitted).length;
 
-  const stat = (id: string, s?: string) => (posts ?? []).filter((p) => p.client_id === id && (!s || p.status === s)).length;
+  const realPosts = (posts ?? []).filter((p) => p.client_id !== demo?.id);
+  const stat = (id: string, s?: string) => realPosts.filter((p) => p.client_id === id && (!s || p.status === s)).length;
   const nameOf = (id: string) => clients?.find((c) => c.id === id)?.name ?? '';
 
   return (
@@ -48,7 +52,7 @@ export default async function AdminHome() {
               <span className="eyebrow">Ügyfelek · ez a hónap</span>
               <h1 className="h1">
                 {clients?.length ?? 0} ügyfél.
-                <span className="second">{(posts ?? []).filter((p) => p.status === 'var').length} tartalom vár jóváhagyásra.</span>
+                <span className="second">{realPosts.filter((p) => p.status === 'var').length} tartalom vár jóváhagyásra.</span>
               </h1>
               <span className="small muted">
                 {bml.name.charAt(0).toUpperCase() + bml.name.slice(1)}i social media tervező: {doneCount} / {clients?.length ?? 0} kitöltve. Határidő: {dlText}
@@ -115,6 +119,22 @@ export default async function AdminHome() {
                   <HandledButton id={r.id} />
                 </div>
               ))}
+            </div>
+
+            <div className="card stack">
+              <span className="eyebrow">Demó felület</span>
+              <span className="small muted">
+                {demo
+                  ? `${demo.name}: kitalált ügyfél minden menüponttal és adattal, bemutatóhoz. Csak te látod, ügyfél nem kaphat hozzá belépést.`
+                  : 'Kitalált ügyfél minden menüponttal, bemutatóhoz. Csak te látod.'}
+              </span>
+              {demo && (
+                <Link className="btn btn-light" href={`/admin/clients/${demo.id}/preview`}>Demó megnyitása</Link>
+              )}
+              <form action={resetDemoAction} className="stack" style={{ gap: 6 }}>
+                <button className="btn btn-ghost btn-sm" type="submit">{demo ? 'Demó visszaállítása' : 'Demó létrehozása'}</button>
+                {demo && <span className="tiny muted">Bemutató után ezzel törlöd a próbakattintásokat, és az aktuális hónapra frissül minden.</span>}
+              </form>
             </div>
 
             <form action={createClientAction} className="card stack">

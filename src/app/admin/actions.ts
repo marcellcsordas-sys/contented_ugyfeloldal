@@ -175,6 +175,8 @@ export async function createClientUser(clientId: string, fd: FormData): Promise<
   const fullName = str(fd, 'full_name');
   if (!email) return { ok: false, error: 'Az e-mail cím kötelező.' };
   const admin = createAdminClient();
+  const { data: target } = await admin.from('clients').select('is_demo').eq('id', clientId).maybeSingle();
+  if (!target || target.is_demo) return { ok: false, error: 'A demó felülethez nem adható hozzáférés, azt csak te látod.' };
   const password = tempPassword();
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -379,4 +381,13 @@ export async function resolveCaptionSuggestion(postId: string, accept: boolean):
   revalidatePath('/admin', 'layout');
   revalidatePath('/portal');
   return { ok: true };
+}
+
+// Demó ügyfél létrehozása vagy visszaállítása a kitalált alapadatokra (az aktuális hónaphoz igazítva)
+export async function resetDemoAction() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc('reset_demo_client');
+  if (error) throw new Error(error.message);
+  revalidatePath('/admin');
+  if (data) revalidatePath(`/admin/clients/${data}`, 'layout');
 }

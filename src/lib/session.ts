@@ -26,8 +26,11 @@ export async function signPaths(
   paths: string[]
 ) {
   const map = new Map<string, string>();
-  if (paths.length === 0) return map;
-  const { data } = await supabase.storage.from('media').createSignedUrls(paths, 3600);
+  // A demó ügyfél képei a /public/demo mappából jönnek ("/"-rel kezdődő útvonal), nem a tárhelyről
+  paths.filter((p) => p.startsWith('/')).forEach((p) => map.set(p, p));
+  const stored = paths.filter((p) => !p.startsWith('/'));
+  if (stored.length === 0) return map;
+  const { data } = await supabase.storage.from('media').createSignedUrls(stored, 3600);
   data?.forEach((row) => {
     if (row.path && row.signedUrl) map.set(row.path, row.signedUrl);
   });

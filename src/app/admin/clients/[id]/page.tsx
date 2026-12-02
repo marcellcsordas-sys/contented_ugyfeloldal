@@ -12,7 +12,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import ActionForm from '@/components/admin/ActionForm';
 import PostRowActions from '@/components/admin/PostRowActions';
 import OfferOff from '@/components/admin/OfferOff';
-import { saveAdReport, saveOffer, savePackage } from '../../actions';
+import { resetDemoAction, saveAdReport, saveOffer, savePackage } from '../../actions';
 import { goalText, type MonthlyInput } from '@/lib/brief';
 import type { AdReport } from '@/lib/types';
 
@@ -226,9 +226,25 @@ export default async function ClientAdminPage({
               <div className="field"><label htmlFor="p-contract">Szerződés</label><input id="p-contract" name="contract_note" className="input" placeholder="Határozatlan idejű, 30 napos felmondással." defaultValue={pkg?.contract_note ?? ''} /></div>
             </ActionForm>
 
-            <ClientAccess clientId={id} clientName={client.name} members={access} videoMode={client.portal_mode === 'video'} />
-            <ActivityCard rows={activity ?? []} names={names} />
-            <BillingForm clientId={id} clientName={client.name} partnerId={client.billingo_partner_id ?? null} driveUrl={client.ad_invoices_url ?? null} configured={billingoConfigured()} />
+            {client.is_demo ? (
+              <div className="card stack">
+                <span className="eyebrow">Demó felület</span>
+                <span className="small muted">
+                  Kitalált ügyfél bemutatóhoz. Ide nem lehet ügyfelet meghívni, a számlák és a hirdetési számlák is minta adatok.
+                  Amit itt átírsz, a visszaállítással eltűnik.
+                </span>
+                <Link className="btn btn-light" href={`${base}/preview`}>Demó megnyitása ügyfélnézetben</Link>
+                <form action={resetDemoAction}>
+                  <button className="btn btn-ghost btn-sm" type="submit">Demó visszaállítása</button>
+                </form>
+              </div>
+            ) : (
+              <>
+                <ClientAccess clientId={id} clientName={client.name} members={access} videoMode={client.portal_mode === 'video'} />
+                <ActivityCard rows={activity ?? []} names={names} />
+                <BillingForm clientId={id} clientName={client.name} partnerId={client.billingo_partner_id ?? null} driveUrl={client.ad_invoices_url ?? null} configured={billingoConfigured()} />
+              </>
+            )}
           </aside>
         </div>
       </div>

@@ -32,7 +32,8 @@ export async function getPortalCtx(previewId?: string): Promise<PortalCtx | null
   const { supabase, profile } = await getSessionProfile();
   if (!profile?.client_id) return null;
   const { data: client } = await supabase.from('clients').select('*').eq('id', profile.client_id).maybeSingle<Client>();
-  if (!client) return null;
+  // A demó ügyfél csak admin előnézetben nyílik meg, ügyfél-fiókkal soha
+  if (!client || client.is_demo) return null;
   return {
     supabase,
     userName: profile.full_name ?? '',

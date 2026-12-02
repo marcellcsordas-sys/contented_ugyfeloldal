@@ -8,6 +8,7 @@ export type Client = {
   billingo_partner_id?: number | null;
   portal_mode?: string | null;
   ad_invoices_url?: string | null;
+  is_demo?: boolean;
 };
 
 export type Profile = {
