@@ -88,23 +88,6 @@ export default async function InvoicePage({ previewId }: { previewId?: string })
           </div>
         )}
 
-        {(client.ad_invoices_url || demo) && (
-          <div className="card stack">
-            <span className="eyebrow">Hirdetési számlák</span>
-            <p className="small muted" style={{ margin: 0 }}>
-              A Meta és a Google hirdetési számláit egy Google Drive mappában gyűjtjük neked. Itt bármikor megtalálod és letöltheted őket.
-            </p>
-            {demo ? (
-              <span className="btn btn-ghost" style={{ alignSelf: 'flex-start', cursor: 'default' }} title="Demó: élesben itt nyílik meg az ügyfél Drive mappája">
-                Hirdetési számlák megnyitása (Google Drive)
-              </span>
-            ) : (
-              <a className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} href={client.ad_invoices_url ?? undefined} target="_blank" rel="noreferrer">
-                Hirdetési számlák megnyitása (Google Drive)
-              </a>
-            )}
-          </div>
-        )}
       </div>
     </PortalShell>
   );

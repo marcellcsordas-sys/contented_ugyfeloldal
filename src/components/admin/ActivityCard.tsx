@@ -9,6 +9,7 @@ const SECTION: Record<string, string> = {
   poszt: 'Poszt',
   belepes: 'Belépés',
   szamla: 'Aktuális számlám',
+  hirdszamla: 'Hirdetési számlák',
 };
 
 export function fmtTime(iso: string) {

@@ -4,7 +4,7 @@ import TrackView from './TrackView';
 import { currentInvoice, partnerInvoices, type InvoiceStatus } from '@/lib/billingo';
 import { demoInvoices } from '@/lib/demo';
 
-export type PortalTab = 'naptar' | 'brief' | 'hirdetesek' | 'csomag' | 'szamla';
+export type PortalTab = 'naptar' | 'brief' | 'hirdetesek' | 'csomag' | 'szamla' | 'hirdszamla';
 
 const TABS: { key: PortalTab; label: string; short: string; path: string }[] = [
   { key: 'naptar', label: 'Tartalomnaptár', short: 'Naptár', path: '' },
@@ -19,6 +19,7 @@ function Icon({ tab }: { tab: PortalTab }) {
   if (tab === 'brief') return <svg {...p}><path d="M9 4h6M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" /><path d="m9 13 2 2 4-4" /></svg>;
   if (tab === 'hirdetesek') return <svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>;
   if (tab === 'szamla') return <svg {...p}><path d="M6 2h9l5 5v15H6z" /><path d="M14 2v6h6M9 13h6M9 17h6" /></svg>;
+  if (tab === 'hirdszamla') return <svg {...p}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 13h6M9 16.5h4" /></svg>;
   return <svg {...p}><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M2 7h20v5H2zM12 21V7M12 7S10.5 3 8 3a2 2 0 0 0 0 4M12 7s1.5-4 4-4a2 2 0 0 1 0 4" /></svg>;
 }
 
@@ -50,8 +51,8 @@ export default async function PortalShell({
     const list = await partnerInvoices(clientRow.billingo_partner_id);
     inv = list ? currentInvoice(list)?.status ?? null : null;
   }
-  const showInvoices = demo || Boolean(clientRow?.billingo_partner_id || clientRow?.ad_invoices_url);
-  // Videós jóváhagyási mód: csak Tartalmak, Csomagom, Aktuális számlám
+  const showInvoices = demo || Boolean(clientRow?.billingo_partner_id);
+  // Videós jóváhagyási mód: csak Tartalmak, Csomagom, Aktuális számlám, Hirdetési számlák
   const videoMode = clientRow?.portal_mode === 'video';
   const baseTabs = videoMode
     ? TABS.filter((t) => t.key === 'naptar' || t.key === 'csomag').map((t) => (t.key === 'naptar' ? { ...t, label: 'Tartalmak', short: 'Tartalmak' } : t))
@@ -62,7 +63,12 @@ export default async function PortalShell({
       <TopBar name={userName} sub={preview ? 'Ügyfélnézet előnézet' : clientName} admin={!!preview} />
       <nav className="portal-nav" aria-label="Ügyfél menü">
         <div className="portal-nav-inner">
-          {[...baseTabs, ...(showInvoices ? [{ key: 'szamla' as PortalTab, label: 'Aktuális számlám', short: 'Számla', path: '/szamla' }] : [])].map((t) => (
+          {[
+            ...baseTabs,
+            ...(showInvoices ? [{ key: 'szamla' as PortalTab, label: 'Aktuális számlám', short: 'Számla', path: '/szamla' }] : []),
+            // Minden ügyfélnél látszik; a Drive link az admin "Számlázás" kártyáján állítható be
+            { key: 'hirdszamla' as PortalTab, label: 'Hirdetési számlák', short: 'Hirdetési számlák', path: '/hirdetesi-szamlak' },
+          ].map((t) => (
             <Link
               key={t.key}
               href={`${base}${t.path}`}

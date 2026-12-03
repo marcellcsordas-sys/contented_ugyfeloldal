@@ -361,6 +361,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
   .portal-tab { flex: 1 1 0; flex-direction: column; gap: 3px; padding: 9px 2px 7px; font-size: 12px; letter-spacing: 0; justify-content: center; }
   .tab-long { display: none; }
   .tab-short { display: inline; }
+  .tab-short { white-space: normal; text-align: center; line-height: 1.15; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stat-grid > .stat { padding: 16px; border-radius: 16px; }
   .stat-value { font-size: 22px; line-height: 28px; }
