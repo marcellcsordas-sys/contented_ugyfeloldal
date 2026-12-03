@@ -77,7 +77,7 @@ export async function relatedPartnerIds(partnerId: number): Promise<number[]> {
 // Az ügyfél utolsó számlái (sztornózott és sztornó számlák nélkül), legfrissebb elöl.
 export async function partnerInvoices(partnerId: number, limit = 12): Promise<Invoice[] | null> {
   const ids = await relatedPartnerIds(partnerId);
-  const pages = await Promise.all(ids.map((id) => api(`/documents?partner_id=${id}&type=invoice&per_page=${limit}&page=1`)));
+  const pages = await Promise.all(ids.map((id) => api(`/documents?partner_id=${id}&type=invoice&per_page=${limit}&page=1`, 60)));
   if (pages.every((j) => !j)) return null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const list: any[] = pages.flatMap((j) => (Array.isArray(j?.data) ? j.data : []));
