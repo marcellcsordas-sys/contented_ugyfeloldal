@@ -179,7 +179,32 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 .portal-tab { display: inline-flex; align-items: center; gap: 8px; padding: 14px 14px 12px; color: var(--ink-muted); text-decoration: none; font-size: 15px; font-weight: 500; letter-spacing: -0.3px; border-bottom: 2px solid transparent; white-space: nowrap; }
 .portal-tab:hover { color: var(--ink); }
 .portal-tab.active { color: var(--ink); border-bottom-color: var(--blue); }
-.tab-short { display: none; }
+.portal-nav-mobile { display: none; position: relative; }
+.mnav-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; background: transparent; border: 0; color: var(--ink); font: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.mnav-current { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.3px; min-width: 0; }
+.mnav-current span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnav-toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; color: var(--ink-muted); flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.mnav-burger { position: relative; width: 18px; height: 12px; display: inline-block; }
+.mnav-burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .2s ease, opacity .2s ease, top .2s ease; }
+.mnav-burger i:nth-child(1) { top: 0; }
+.mnav-burger i:nth-child(2) { top: 5px; }
+.mnav-burger i:nth-child(3) { top: 10px; }
+.mnav-burger.is-open i:nth-child(1) { top: 5px; transform: rotate(45deg); }
+.mnav-burger.is-open i:nth-child(2) { opacity: 0; }
+.mnav-burger.is-open i:nth-child(3) { top: 5px; transform: rotate(-45deg); }
+.mnav-alert { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; border: 2px solid #000; }
+.mnav-alert.inv-open { color: #ffd84d; }
+.mnav-alert.inv-overdue { color: #ff6b6b; }
+.mnav-backdrop { position: absolute; left: 0; right: 0; top: 100%; height: 100dvh; background: rgba(0,0,0,.6); border: 0; padding: 0; }
+.mnav-panel { position: absolute; left: 0; right: 0; top: 100%; background: #0b0b0c; border-bottom: 1px solid var(--line); padding: 6px 10px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); max-height: calc(100dvh - 120px); overflow-y: auto; box-shadow: 0 24px 48px rgba(0,0,0,.5); }
+.mnav-panel[hidden] { display: none; }
+.mnav-item { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 12px; border-radius: 14px; color: var(--ink-muted); text-decoration: none; font-size: 16px; font-weight: 500; letter-spacing: -0.2px; }
+.mnav-item:active { background: rgba(255,255,255,.06); }
+.mnav-item.active { color: var(--ink); background: rgba(255,255,255,.07); }
+.mnav-item.active .mnav-icon { color: var(--blue); }
+.mnav-icon { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255,255,255,.05); flex-shrink: 0; }
+.mnav-label { flex: 1; }
+.mnav-item .inv-status { font-size: 12px; }
 .brief-cta:hover { border-color: rgba(255,255,255,0.22); }
 .include-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 24px; }
 .include-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 22px; }
@@ -356,12 +381,9 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
   .head-actions { width: 100%; flex-wrap: nowrap; }
   .head-actions .btn { flex: 1 1 0; }
   .login-shell { align-items: flex-start; padding-top: 12vh; }
-  /* Ügyfél menü mobilon: négy egyforma fül */
-  .portal-nav-inner { padding: 0 6px; gap: 0; }
-  .portal-tab { flex: 1 1 0; flex-direction: column; gap: 3px; padding: 9px 2px 7px; font-size: 12px; letter-spacing: 0; justify-content: center; }
-  .tab-long { display: none; }
-  .tab-short { display: inline; }
-  .tab-short { white-space: normal; text-align: center; line-height: 1.15; }
+  /* Ügyfél menü mobilon: hamburger menü */
+  .portal-nav-desktop { display: none !important; }
+  .portal-nav-mobile { display: block; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stat-grid > .stat { padding: 16px; border-radius: 16px; }
   .stat-value { font-size: 22px; line-height: 28px; }
@@ -477,7 +499,6 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 .portal-tab.inv-overdue { color: #ff6b6b; }
 .portal-tab.inv-paid { color: #5fd68e; }
 .inv-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.04); }
-@media (max-width: 640px) { .inv-dot { position: absolute; top: 7px; right: calc(50% - 16px); } }
 .inv-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
 .inv-status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .inv-status.s-open { background: rgba(255,216,77,.12); color: #ffd84d; }
