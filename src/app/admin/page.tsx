@@ -6,8 +6,11 @@ import TopBar from '@/components/TopBar';
 import { createClientAction, resetDemoAction } from './actions';
 import HandledButton from '@/components/admin/HandledButton';
 import { fmtTime } from '@/components/admin/ActivityCard';
+import { partnerInvoices } from '@/lib/billingo';
+import { formatFt } from '@/lib/format';
 
-type Row = { id: string; name: string; contact_name: string | null; is_demo: boolean };
+type Row = { id: string; name: string; contact_name: string | null; is_demo: boolean; billingo_partner_id: number | null };
+type Debt = { state: 'paid' | 'open' | 'overdue' | 'none'; amount: number; count: number };
 type PostRow = { client_id: string; status: string };
 type Req = { id: string; created_at: string; client_id: string; offers: { title: string } | null };
 
@@ -22,7 +25,7 @@ export default async function AdminHome() {
   const dlText = `${monthLabel(`${dl.getFullYear()}-${String(dl.getMonth() + 1).padStart(2, '0')}`).name} ${dl.getDate()}.`;
 
   const [{ data: allClients }, { data: posts }, { data: reqs }, { data: briefs }, { data: acts }] = await Promise.all([
-    supabase.from('clients').select('id, name, contact_name, is_demo').order('name').returns<Row[]>(),
+    supabase.from('clients').select('id, name, contact_name, is_demo, billingo_partner_id').order('name').returns<Row[]>(),
     supabase.from('posts').select('client_id, status').gte('publish_date', start).lt('publish_date', end).returns<PostRow[]>(),
     supabase.from('offer_requests').select('id, created_at, client_id, offers(title)').eq('handled', false)
       .order('created_at', { ascending: false }).returns<Req[]>(),
@@ -34,6 +37,14 @@ export default async function AdminHome() {
   // A demó ügyfél nem számít bele az ügyfélszámokba, külön kártyán érhető el
   const demo = (allClients ?? []).find((c) => c.is_demo) ?? null;
   const clients = (allClients ?? []).filter((c) => !c.is_demo);
+  // Kintlévőségek a Billingóból (csak az admin látja ezt az oldalt): lejárt > nyitott > minden kifizetve
+  const debts = new Map<string, Debt>(await Promise.all(clients.map(async (c): Promise<[string, Debt]> => {
+    const list = c.billingo_partner_id ? await partnerInvoices(c.billingo_partner_id) : null;
+    if (!list) return [c.id, { state: 'none', amount: 0, count: 0 }];
+    const out = list.filter((i) => i.status !== 'paid' && i.currency === 'HUF');
+    const state = out.some((i) => i.status === 'overdue') ? 'overdue' : out.length ? 'open' : 'paid';
+    return [c.id, { state, amount: out.reduce((s, i) => s + i.total, 0), count: out.length }];
+  })));
   const lastAct = (id: string) => (acts ?? []).find((a) => a.client_id === id)?.created_at;
   const briefOf = (id: string) => (briefs ?? []).find((b) => b.client_id === id);
   const doneCount = (clients ?? []).filter((c) => briefOf(c.id)?.submitted).length;
@@ -65,7 +76,7 @@ export default async function AdminHome() {
               <div className="card scroll-x" style={{ padding: 6 }}>
                 <table className="table table-stack table-stats">
                   <thead>
-                    <tr><th>Ügyfél</th><th>Összes</th><th>Vár</th><th>Módosítás</th><th>Elfogadva</th><th>Tervező · {bml.name}</th><th>Utolsó aktivitás</th><th></th></tr>
+                    <tr><th>Ügyfél</th><th>Összes</th><th>Vár</th><th>Módosítás</th><th>Elfogadva</th><th>Tervező · {bml.name}</th><th>Kintlévőség</th><th>Utolsó aktivitás</th><th></th></tr>
                   </thead>
                   <tbody>
                     {(clients ?? []).map((c) => (
@@ -88,6 +99,19 @@ export default async function AdminHome() {
                             return (
                               <Link href={`/admin/clients/${c.id}?m=${briefMonth}`} className={`pill ${cls}`} style={{ textDecoration: 'none' }}>
                                 {text}
+                              </Link>
+                            );
+                          })()}
+                        </td>
+                        <td className="ts-stat" data-label="Kintlévőség">
+                          {(() => {
+                            const d = debts.get(c.id);
+                            if (!d || d.state === 'none') return <span className="tiny muted">Nincs adat</span>;
+                            const label = d.state === 'paid' ? 'Minden fizetve' : d.state === 'overdue' ? 'Lejárt' : 'Nyitott';
+                            return (
+                              <Link href={`/admin/clients/${c.id}/preview/szamla`} className={`inv-status s-${d.state}`} style={{ textDecoration: 'none', whiteSpace: 'nowrap', fontSize: 12 }}
+                                title={d.count ? `${d.count} kifizetetlen számla` : undefined}>
+                                ● {label}{d.amount ? ` · ${formatFt(d.amount)}` : ''}
                               </Link>
                             );
                           })()}
