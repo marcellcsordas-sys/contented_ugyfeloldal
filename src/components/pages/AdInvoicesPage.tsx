@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { getPortalCtx } from '@/lib/portal';
 import PortalShell, { NoClient } from '@/components/PortalShell';
 
@@ -6,6 +7,8 @@ export default async function AdInvoicesPage({ previewId }: { previewId?: string
   const ctx = await getPortalCtx(previewId);
   if (!ctx) return <NoClient userName="" />;
   const { client, clientId } = ctx;
+  // Kikapcsolt fülnél a közvetlen link is a naptárra visz
+  if (client.show_ad_invoices === false) redirect(ctx.base);
   const demo = Boolean(client.is_demo);
   const url = client.ad_invoices_url ?? null;
 

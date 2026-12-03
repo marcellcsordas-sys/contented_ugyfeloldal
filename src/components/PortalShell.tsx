@@ -29,7 +29,7 @@ export default async function PortalShell({
   base: string;
   userName: string;
   clientName: string;
-  clientRow?: { billingo_partner_id?: number | null; ad_invoices_url?: string | null; portal_mode?: string | null; is_demo?: boolean };
+  clientRow?: { billingo_partner_id?: number | null; ad_invoices_url?: string | null; portal_mode?: string | null; is_demo?: boolean; show_ad_invoices?: boolean };
   preview?: { backHref: string };
   children: React.ReactNode;
 }) {
@@ -51,8 +51,8 @@ export default async function PortalShell({
   const items: NavItem[] = [
     ...baseTabs,
     ...(showInvoices ? [{ key: 'szamla' as PortalTab, label: 'Aktuális számlám', path: '/szamla' }] : []),
-    // Minden ügyfélnél látszik; a Drive link az admin "Számlázás" kártyáján állítható be
-    { key: 'hirdszamla' as PortalTab, label: 'Hirdetési számlák', path: '/hirdetesi-szamlak' },
+    // Alapból minden ügyfélnél látszik; az admin "Számlák" kártyáján kikapcsolható, a Drive link ott állítható be
+    ...(clientRow?.show_ad_invoices === false ? [] : [{ key: 'hirdszamla' as PortalTab, label: 'Hirdetési számlák', path: '/hirdetesi-szamlak' }]),
   ].map((t) => ({
     key: t.key,
     label: t.label,

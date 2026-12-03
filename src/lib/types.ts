@@ -9,6 +9,7 @@ export type Client = {
   portal_mode?: string | null;
   ad_invoices_url?: string | null;
   is_demo?: boolean;
+  show_ad_invoices?: boolean;
 };
 
 export type Profile = {

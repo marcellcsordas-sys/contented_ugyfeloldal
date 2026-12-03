@@ -228,7 +228,7 @@ export async function saveBilling(clientId: string, fd: FormData): Promise<Resul
   const url = str(fd, 'ad_invoices_url');
   if (url && !/^https:\/\//.test(url)) return { ok: false, error: 'A Drive link https://-sel kezdődjön.' };
   const { error } = await supabase.from('clients')
-    .update({ billingo_partner_id: pid ? Number(pid) : null, ad_invoices_url: url || null }).eq('id', clientId);
+    .update({ billingo_partner_id: pid ? Number(pid) : null, ad_invoices_url: url || null, show_ad_invoices: str(fd, 'show_ad_invoices') !== '0' }).eq('id', clientId);
   if (error) return { ok: false, error: error.message };
   revalidatePath(`/admin/clients/${clientId}`);
   return { ok: true };

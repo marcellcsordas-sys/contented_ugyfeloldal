@@ -242,7 +242,7 @@ export default async function ClientAdminPage({
               <>
                 <ClientAccess clientId={id} clientName={client.name} members={access} videoMode={client.portal_mode === 'video'} />
                 <ActivityCard rows={activity ?? []} names={names} />
-                <BillingForm clientId={id} clientName={client.name} partnerId={client.billingo_partner_id ?? null} driveUrl={client.ad_invoices_url ?? null} configured={billingoConfigured()} />
+                <BillingForm clientId={id} clientName={client.name} partnerId={client.billingo_partner_id ?? null} driveUrl={client.ad_invoices_url ?? null} showAdInvoices={client.show_ad_invoices !== false} configured={billingoConfigured()} />
               </>
             )}
           </aside>
