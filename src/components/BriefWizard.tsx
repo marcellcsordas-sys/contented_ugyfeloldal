@@ -9,6 +9,7 @@ import {
 import { capitalize, formatPostDate, monthIn, monthLabel, shiftMonth } from '@/lib/format';
 import { saveBrief } from '@/app/portal/actions';
 import { CheckIcon } from './PortalView';
+import { monthInspiration } from '@/lib/inspiration';
 
 export type PrevPost = { id: string; date: string; title: string; type: string; url: string | null };
 
@@ -163,6 +164,7 @@ export default function BriefWizard(props: Props) {
   // ----- Bevezető -----
   if (step === -1) {
     const started = Object.keys(a).length > 0;
+    const inspo = monthInspiration(month);
     return (
       <div className="wrap" ref={top}>
         <div className="split">
@@ -186,6 +188,24 @@ export default function BriefWizard(props: Props) {
                 {started ? 'Folytatom' : 'Kezdjük'}
               </button>
             </div>
+            {inspo && (
+              <div className="stack inspo" style={{ gap: 14 }}>
+                <div className="stack" style={{ gap: 6 }}>
+                  <span className="eyebrow">Inspiráció · {ml.name}</span>
+                  <p className="secondary" style={{ margin: 0, fontSize: 16, lineHeight: '26px' }}>{inspo.mood}</p>
+                </div>
+                <div className="inspo-grid">
+                  {inspo.ideas.map((i) => (
+                    <div key={i.title} className="inspo-card">
+                      <span className="inspo-tag">{i.tag}</span>
+                      <span className="inspo-title">{i.title}</span>
+                      <span className="small muted">{i.text}</span>
+                    </div>
+                  ))}
+                </div>
+                <span className="tiny muted">Ezek csak ötletek. Ha valamelyik tetszik, írd be a tervezőbe, és mi megcsináljuk belőle a posztot.</span>
+              </div>
+            )}
           </section>
           <History {...props} />
         </div>

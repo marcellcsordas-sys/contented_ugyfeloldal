@@ -539,3 +539,10 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 .sugg-add{color:#ff5a5f;font-weight:500}
 .sugg-del{color:rgba(255,90,95,.55);text-decoration:line-through}
 .caption-edit{min-height:180px;line-height:1.5}
+
+/* Havi tervező: inspiráció a kezdés előtt */
+.inspo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.inspo-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.03); }
+.inspo-tag { align-self: flex-start; font-size: 12px; font-weight: 500; color: #7fa8ff; background: rgba(0,85,254,.16); padding: 4px 10px; border-radius: 999px; }
+.inspo-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.25; }
+@media (max-width: 900px) { .inspo-grid { grid-template-columns: 1fr; } .inspo-card { padding: 16px; } }
