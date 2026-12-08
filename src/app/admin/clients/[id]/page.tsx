@@ -12,7 +12,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import ActionForm from '@/components/admin/ActionForm';
 import PostRowActions from '@/components/admin/PostRowActions';
 import OfferOff from '@/components/admin/OfferOff';
-import { resetDemoAction, saveAdReport, saveOffer, savePackage } from '../../actions';
+import { resetDemoAction, saveAdReport, saveInspiration, saveOffer, savePackage } from '../../actions';
+import type { MonthInspiration } from '@/lib/inspiration';
 import { goalText, type MonthlyInput } from '@/lib/brief';
 import type { AdReport } from '@/lib/types';
 
@@ -31,7 +32,7 @@ export default async function ClientAdminPage({
   const { start, end } = monthRange(month);
   const { supabase, profile } = await requireAdmin();
 
-  const [{ data: client }, { data: pkg }, { data: offer }, { data: posts }, { data: members }, { data: brief }, { data: ads }] = await Promise.all([
+  const [{ data: client }, { data: pkg }, { data: offer }, { data: posts }, { data: members }, { data: brief }, { data: ads }, { data: inspo }] = await Promise.all([
     supabase.from('clients').select('*').eq('id', id).maybeSingle<Client>(),
     supabase.from('packages').select('*').eq('client_id', id).maybeSingle<Package>(),
     supabase.from('offers').select('*').eq('client_id', id).eq('active', true).order('created_at', { ascending: false })
@@ -41,6 +42,7 @@ export default async function ClientAdminPage({
     supabase.from('profiles').select('id, full_name').eq('client_id', id).returns<Member[]>(),
     supabase.from('monthly_inputs').select('*').eq('client_id', id).eq('month', `${month}-01`).maybeSingle<MonthlyInput>(),
     supabase.from('ad_reports').select('*').eq('client_id', id).eq('month', `${month}-01`).returns<AdReport[]>(),
+    supabase.from('brief_inspirations').select('mood, ideas').eq('client_id', id).eq('month', `${month}-01`).maybeSingle<MonthInspiration>(),
   ]);
   // A tagok e-mail címe az auth táblában van: service role-lal olvassuk (az oldal csak adminnak érhető el)
   const adminSb = createAdminClient();
@@ -163,6 +165,16 @@ export default async function ClientAdminPage({
                 </>
               )}
             </div>
+
+            <ActionForm action={saveInspiration.bind(null, id, month)} submitLabel="Ötletek mentése" successText="Elmentve.">
+              <div className="row between">
+                <span className="eyebrow">Havi tervező ötletek · {ml.full}</span>
+                <Link className="tiny muted" href={`${base}/preview/brief?m=${month}`}>Megnézem ügyfélnézetben</Link>
+              </div>
+              <span className="tiny muted">A tervező elején, a Kezdjük gomb alatt jelennek meg. Ha üresen hagyod, az általános havi ötletek látszanak.</span>
+              <div className="field"><label htmlFor="i-mood">Milyen hónap lesz nekik? (1-2 mondat)</label><textarea id="i-mood" name="mood" className="textarea" style={{ minHeight: 70 }} defaultValue={inspo?.mood ?? ''} /></div>
+              <div className="field"><label htmlFor="i-ideas">Ötletek (soronként: címke | cím | szöveg)</label><textarea id="i-ideas" name="ideas" className="textarea" style={{ minHeight: 150 }} defaultValue={(inspo?.ideas ?? []).map((i) => `${i.tag} | ${i.title} | ${i.text}`).join('\n')} /></div>
+            </ActionForm>
 
             {(['meta', 'google'] as const).map((p) => {
               const r = adOf(p);

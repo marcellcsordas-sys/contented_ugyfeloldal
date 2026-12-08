@@ -9,7 +9,7 @@ import {
 import { capitalize, formatPostDate, monthIn, monthLabel, shiftMonth } from '@/lib/format';
 import { saveBrief } from '@/app/portal/actions';
 import { CheckIcon } from './PortalView';
-import { monthInspiration } from '@/lib/inspiration';
+import { monthInspiration, type MonthInspiration } from '@/lib/inspiration';
 
 export type PrevPost = { id: string; date: string; title: string; type: string; url: string | null };
 
@@ -22,6 +22,8 @@ type Props = {
   prevPosts: PrevPost[];
   history: { month: string; submitted: boolean }[];
   mode: 'client' | 'preview';
+  // Ügyfélre szabott inspiráció; ha nincs, az általános havi ötletek
+  inspiration?: MonthInspiration | null;
 };
 
 const STEPS = ['Cél', 'Kiemelés', 'Dátumok', 'Részvétel', 'Mi újság', 'Visszajelzés', 'Anyagok', 'Áttekintés'] as const;
@@ -164,7 +166,7 @@ export default function BriefWizard(props: Props) {
   // ----- Bevezető -----
   if (step === -1) {
     const started = Object.keys(a).length > 0;
-    const inspo = monthInspiration(month);
+    const inspo = props.inspiration ?? monthInspiration(month);
     return (
       <div className="wrap" ref={top}>
         <div className="split">
@@ -191,7 +193,7 @@ export default function BriefWizard(props: Props) {
             {inspo && (
               <div className="stack inspo" style={{ gap: 14 }}>
                 <div className="stack" style={{ gap: 6 }}>
-                  <span className="eyebrow">Inspiráció · {ml.name}</span>
+                  <span className="eyebrow">Ötletek {ml.name}{ml.name.endsWith('ber') ? 're' : 'ra'} · {props.clientName}</span>
                   <p className="secondary" style={{ margin: 0, fontSize: 16, lineHeight: '26px' }}>{inspo.mood}</p>
                 </div>
                 <div className="inspo-grid">

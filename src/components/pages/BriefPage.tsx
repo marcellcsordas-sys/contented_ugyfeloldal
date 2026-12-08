@@ -6,6 +6,7 @@ import type { MonthlyInput } from '@/lib/brief';
 import type { Post } from '@/lib/types';
 import PortalShell, { NoClient } from '@/components/PortalShell';
 import BriefWizard, { type PrevPost } from '@/components/BriefWizard';
+import type { MonthInspiration } from '@/lib/inspiration';
 
 export default async function BriefPage({ previewId, m }: { previewId?: string; m?: string }) {
   const ctx = await getPortalCtx(previewId);
@@ -16,7 +17,7 @@ export default async function BriefPage({ previewId, m }: { previewId?: string; 
   const prev = shiftMonth(month, -1);
   const { start, end } = monthRange(prev);
 
-  const [{ data: input }, { data: history }, { data: prevPosts }] = await Promise.all([
+  const [{ data: input }, { data: history }, { data: prevPosts }, { data: inspo }] = await Promise.all([
     supabase.from('monthly_inputs').select('*').eq('client_id', clientId).eq('month', `${month}-01`)
       .maybeSingle<MonthlyInput>(),
     supabase.from('monthly_inputs').select('month, submitted, submitted_at').eq('client_id', clientId)
@@ -25,6 +26,8 @@ export default async function BriefPage({ previewId, m }: { previewId?: string; 
     supabase.from('posts').select('id, number, publish_date, content_type, visual_path, caption').eq('client_id', clientId)
       .gte('publish_date', start).lt('publish_date', end).order('publish_date')
       .returns<Pick<Post, 'id' | 'number' | 'publish_date' | 'content_type' | 'visual_path' | 'caption'>[]>(),
+    supabase.from('brief_inspirations').select('mood, ideas').eq('client_id', clientId).eq('month', `${month}-01`)
+      .maybeSingle<MonthInspiration>(),
   ]);
 
   const urls = await signPaths(supabase, (prevPosts ?? []).map((p) => p.visual_path).filter((x): x is string => !!x));
@@ -55,6 +58,7 @@ export default async function BriefPage({ previewId, m }: { previewId?: string; 
         prevPosts={posts}
         history={(history ?? []).map((h) => ({ month: h.month.slice(0, 7), submitted: h.submitted }))}
         mode={ctx.mode}
+        inspiration={inspo && inspo.ideas?.length ? inspo : null}
       />
     </PortalShell>
   );

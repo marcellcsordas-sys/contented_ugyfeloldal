@@ -391,3 +391,24 @@ export async function resetDemoAction() {
   revalidatePath('/admin');
   if (data) revalidatePath(`/admin/clients/${data}`, 'layout');
 }
+
+// Havi inspiráció az ügyfél tervezőjéhez. Ötletek soronként: címke | cím | szöveg
+export async function saveInspiration(clientId: string, month: string, fd: FormData): Promise<Result> {
+  const { supabase } = await requireAdmin();
+  const ideas = lines(fd, 'ideas').map((l) => {
+    const [tag, title, ...rest] = l.split('|').map((x) => x.trim());
+    return { tag: tag ?? '', title: title ?? '', text: rest.join(' | ') };
+  }).filter((i) => i.title);
+  if (ideas.length === 0) {
+    const { error } = await supabase.from('brief_inspirations').delete().eq('client_id', clientId).eq('month', `${month}-01`);
+    if (error) return { ok: false, error: error.message };
+  } else {
+    const { error } = await supabase.from('brief_inspirations').upsert({
+      client_id: clientId, month: `${month}-01`, mood: str(fd, 'mood') || null, ideas, updated_at: new Date().toISOString(),
+    });
+    if (error) return { ok: false, error: error.message };
+  }
+  revalidatePath(`/admin/clients/${clientId}`, 'layout');
+  revalidatePath('/portal/brief');
+  return { ok: true };
+}
