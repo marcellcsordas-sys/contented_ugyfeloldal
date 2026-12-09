@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: 'Contented Portál',
   description: 'Tartalom-jóváhagyás a Contented ügyfeleinek',
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: 'Contented', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {
