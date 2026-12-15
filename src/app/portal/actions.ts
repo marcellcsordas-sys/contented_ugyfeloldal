@@ -124,3 +124,47 @@ export async function suggestCaption(postId: string, text: string): Promise<Resu
   revalidatePath('/admin', 'layout');
   return { ok: true };
 }
+
+// Havi tervező anyagai: link, kép vagy videó (a fájl már feltöltve az ügyfél brief/ mappájába)
+type AssetInput =
+  | { kind: 'link'; url: string; note: string | null }
+  | { kind: 'image' | 'video'; path: string; name: string; size: number; note: string | null };
+
+export async function addBriefAsset(clientId: string, month: string, input: AssetInput): Promise<Result> {
+  if (!/^\d{4}-\d{2}$/.test(month)) return { ok: false, error: 'Hibás hónap.' };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: 'Nincs belépve.' };
+  const { data: me } = await supabase.from('profiles').select('full_name').eq('id', user.id).single();
+  const note = input.note?.slice(0, 200) || null;
+  let row: Record<string, unknown>;
+  if (input.kind === 'link') {
+    if (!/^https?:\/\/\S+$/i.test(input.url) || input.url.length > 2000) return { ok: false, error: 'Ez nem tűnik érvényes linknek.' };
+    row = { kind: 'link', url: input.url, note };
+  } else {
+    const prefix = `${clientId}/brief/${month}/`;
+    if (!input.path.startsWith(prefix) || input.path.includes('..')) return { ok: false, error: 'Érvénytelen fájl.' };
+    const max = input.kind === 'video' ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+    if (input.size > max) return { ok: false, error: 'A fájl túl nagy.' };
+    row = { kind: input.kind, path: input.path, name: input.name.slice(0, 200), size_bytes: input.size, note };
+  }
+  const { error } = await supabase.from('brief_assets').insert({
+    ...row, client_id: clientId, month: `${month}-01`, created_by: user.id, created_by_name: me?.full_name ?? null,
+  });
+  if (error) return { ok: false, error: error.message.includes('legfeljebb') ? error.message : `Nem sikerült menteni: ${error.message}` };
+  const what = input.kind === 'link' ? 'linket' : input.kind === 'video' ? 'videót' : 'képet';
+  await log(supabase, 'brief', `Hozzáadott egy ${what} a tervezőhöz (${month})`);
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}
+
+export async function deleteBriefAsset(id: string): Promise<Result> {
+  const supabase = await createClient();
+  const { data: row } = await supabase.from('brief_assets').select('path').eq('id', id).maybeSingle();
+  if (!row) return { ok: false, error: 'Nincs ilyen anyag.' };
+  const { error } = await supabase.from('brief_assets').delete().eq('id', id);
+  if (error) return { ok: false, error: error.message };
+  if (row.path) await supabase.storage.from('media').remove([row.path]);
+  revalidatePath('/admin', 'layout');
+  return { ok: true };
+}

@@ -10,6 +10,7 @@ import { capitalize, formatPostDate, monthIn, monthLabel, shiftMonth } from '@/l
 import { saveBrief } from '@/app/portal/actions';
 import { CheckIcon } from './PortalView';
 import { monthInspiration, type MonthInspiration } from '@/lib/inspiration';
+import BriefAssets, { type BriefAsset } from './BriefAssets';
 
 export type PrevPost = { id: string; date: string; title: string; type: string; url: string | null };
 
@@ -24,6 +25,8 @@ type Props = {
   mode: 'client' | 'preview';
   // Ügyfélre szabott inspiráció; ha nincs, az általános havi ötletek
   inspiration?: MonthInspiration | null;
+  // Ügyfél által feltöltött linkek, képek, videók ehhez a hónaphoz
+  assets?: BriefAsset[];
 };
 
 const STEPS = ['Cél', 'Kiemelés', 'Dátumok', 'Részvétel', 'Mi újság', 'Visszajelzés', 'Anyagok', 'Áttekintés'] as const;
@@ -152,6 +155,7 @@ export default function BriefWizard(props: Props) {
               </h1>
             </div>
             <Summary a={a} prevPosts={props.prevPosts} />
+            <BriefAssets clientId={props.clientId} month={month} assets={props.assets ?? []} />
             <div className="row">
               <button className="btn btn-ghost" onClick={() => { setEditing(true); setStep(0); }}>Módosítom a válaszaimat</button>
               <span className="tiny muted">Határidő: {deadlineText}</span>
@@ -208,6 +212,7 @@ export default function BriefWizard(props: Props) {
                 <span className="tiny muted">Ezek csak ötletek. Ha valamelyik tetszik, írd be a tervezőbe, és mi megcsináljuk belőle a posztot.</span>
               </div>
             )}
+            <BriefAssets clientId={props.clientId} month={month} assets={props.assets ?? []} />
           </section>
           <History {...props} />
         </div>

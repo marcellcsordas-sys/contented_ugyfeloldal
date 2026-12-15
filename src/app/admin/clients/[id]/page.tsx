@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { requireAdmin } from '@/lib/session';
+import { requireAdmin, signPaths } from '@/lib/session';
 import { STATUS, formatPostDate, formatShortDate, monthLabel, normalizeMonth, shiftMonth, monthRange } from '@/lib/format';
 import type { Client, Offer, Package, Post } from '@/lib/types';
 import TopBar from '@/components/TopBar';
@@ -44,6 +44,11 @@ export default async function ClientAdminPage({
     supabase.from('ad_reports').select('*').eq('client_id', id).eq('month', `${month}-01`).returns<AdReport[]>(),
     supabase.from('brief_inspirations').select('mood, ideas').eq('client_id', id).eq('month', `${month}-01`).maybeSingle<MonthInspiration>(),
   ]);
+  // Az ügyfél által a havi tervezőhöz adott linkek, képek, videók
+  const { data: assetRows } = await supabase.from('brief_assets').select('id, kind, url, path, name, note, size_bytes, created_by_name, created_at')
+    .eq('client_id', id).eq('month', `${month}-01`).order('created_at')
+    .returns<{ id: string; kind: 'link' | 'image' | 'video'; url: string | null; path: string | null; name: string | null; note: string | null; size_bytes: number | null; created_by_name: string | null; created_at: string }[]>();
+  const assetUrls = await signPaths(supabase, (assetRows ?? []).map((a) => a.path).filter((x): x is string => !!x));
   // A tagok e-mail címe az auth táblában van: service role-lal olvassuk (az oldal csak adminnak érhető el)
   const adminSb = createAdminClient();
   const access = await Promise.all((members ?? []).map(async (u) => {
@@ -163,6 +168,28 @@ export default async function ClientAdminPage({
                     <dt>Anyagok</dt><dd>{brief.answers.assets ? <a href={brief.answers.assets} target="_blank" rel="noreferrer">{brief.answers.assets}</a> : '–'}</dd>
                   </dl>
                 </>
+              )}
+              {(assetRows?.length ?? 0) > 0 && (
+                <div className="stack" style={{ gap: 8 }}>
+                  <span className="eyebrow">Feltöltött anyagok · {assetRows!.length} db</span>
+                  <ul className="asset-list">
+                    {assetRows!.map((a) => {
+                      const href = a.path ? assetUrls.get(a.path) ?? null : a.url;
+                      return (
+                        <li key={a.id} className="asset-item">
+                          <span className="asset-thumb">
+                            {a.kind === 'image' && href ? <img src={href} alt="" loading="lazy" /> : <span className="tiny">{a.kind === 'video' ? 'Videó' : 'Link'}</span>}
+                          </span>
+                          <span className="asset-body">
+                            {href ? <a className="asset-name" href={href} target="_blank" rel="noreferrer">{a.kind === 'link' ? (a.url ?? '').replace(/^https?:\/\//, '') : a.name ?? 'Fájl'}</a> : <span className="asset-name">{a.name}</span>}
+                            <span className="tiny muted">{a.created_by_name ?? ''}{a.created_by_name ? ' · ' : ''}{formatShortDate(a.created_at)}{a.size_bytes ? ` · ${(a.size_bytes / 1048576).toFixed(1).replace('.', ',')} MB` : ''}</span>
+                            {a.note && <span className="small muted asset-note">{a.note}</span>}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               )}
             </div>
 

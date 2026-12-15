@@ -546,3 +546,22 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 .inspo-tag { align-self: flex-start; font-size: 12px; font-weight: 500; color: #7fa8ff; background: rgba(0,85,254,.16); padding: 4px 10px; border-radius: 999px; }
 .inspo-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.25; }
 @media (max-width: 900px) { .inspo-grid { grid-template-columns: 1fr; } .inspo-card { padding: 16px; } }
+
+/* Havi tervező: anyagok (link, kép, videó) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+.seg-btn { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.seg-btn.active { background: #EFEEEC; color: #131313; }
+.drop { display: flex; align-items: center; min-height: 88px; padding: 16px 18px; border: 1px dashed rgba(255,255,255,.22); border-radius: 14px; cursor: pointer; background: rgba(255,255,255,.02); }
+.drop:hover, .drop:focus-within { border-color: #0055FE; background: rgba(0,85,254,.06); }
+.drop-title { font-size: 16px; font-weight: 600; word-break: break-all; }
+.asset-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.asset-item { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #080808; }
+.asset-thumb { flex-shrink: 0; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); color: #7fa8ff; }
+.asset-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.asset-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.asset-name { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+a.asset-name:hover { text-decoration: underline; }
+.asset-note { overflow-wrap: anywhere; }
+.asset-del { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.asset-del:hover { color: #ff8a8a; border-color: rgba(255,138,138,.4); }
