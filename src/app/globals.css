@@ -562,6 +562,6 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 .asset-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .asset-name { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
 a.asset-name:hover { text-decoration: underline; }
-.asset-note { overflow-wrap: anywhere; }
+.asset-note { overflow-wrap: anywhere; white-space: pre-line; }
 .asset-del { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink-muted); font-size: 20px; line-height: 1; cursor: pointer; }
 .asset-del:hover { color: #ff8a8a; border-color: rgba(255,138,138,.4); }

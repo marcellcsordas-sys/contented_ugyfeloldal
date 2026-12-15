@@ -20,6 +20,7 @@ const IMG_EXT = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif'];
 const VID_EXT = ['mp4', 'mov', 'm4v', 'webm'];
 
 type Tab = 'link' | 'image' | 'video';
+const NOTE_MAX = 2000;
 
 function mb(n: number) {
   return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0).replace('.', ',')} MB`;
@@ -151,9 +152,11 @@ export default function BriefAssets({ clientId, month, assets }: { clientId: str
               </div>
             )}
             <div className="field">
-              <label htmlFor="as-note">Pár szó hozzá (nem kötelező)</label>
-              <input id="as-note" className="input" maxLength={200} placeholder="Pl. az új termékünk, a 2. héten jó lenne posztolni"
+              <label htmlFor="as-note">Mit szeretnél ezzel? (nem kötelező)</label>
+              <textarea id="as-note" className="textarea" maxLength={NOTE_MAX} rows={4} style={{ minHeight: 110 }}
+                placeholder="Pl. ez az új termékünk, a 2. héten jó lenne kiposztolni, és emeljétek ki, hogy kézzel készül."
                 value={note} onChange={(e) => setNote(e.target.value)} />
+              {note.length > NOTE_MAX * 0.8 && <span className="tiny muted">{note.length} / {NOTE_MAX} karakter</span>}
             </div>
             <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-blue" onClick={submit} disabled={busy}>

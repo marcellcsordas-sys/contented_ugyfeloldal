@@ -136,7 +136,7 @@ export async function addBriefAsset(clientId: string, month: string, input: Asse
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: 'Nincs belépve.' };
   const { data: me } = await supabase.from('profiles').select('full_name').eq('id', user.id).single();
-  const note = input.note?.slice(0, 200) || null;
+  const note = input.note?.slice(0, 2000) || null;
   let row: Record<string, unknown>;
   if (input.kind === 'link') {
     if (!/^https?:\/\/\S+$/i.test(input.url) || input.url.length > 2000) return { ok: false, error: 'Ez nem tűnik érvényes linknek.' };
