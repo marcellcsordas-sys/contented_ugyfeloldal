@@ -146,16 +146,18 @@ export default function PostDetail({ post, onClose, nav }: { post: PostWithMedia
       <div className="modal">
         {/* Mobilon rögzített fejléc: mindig elérhető a bezárás */}
         <div className="sheet-head">
-          <div className="stack" style={{ gap: 2, minWidth: 0 }}>
-            <span className="tiny secondary ellipsis">
-              {post.number ? `#${post.number} · ` : ''}{post.platform} · {post.content_type}
-            </span>
-            <span className="sheet-date">{formatPostDate(post.publish_date)}</span>
-          </div>
-          <div className="row" style={{ flexWrap: 'nowrap' }}>
-            {nav && <PostNav nav={nav} />}
-            <span className={`pill ${STATUS[post.status].cls}`}>{STATUS[post.status].label}</span>
+          <div className="sheet-head-top">
+            <div className="stack" style={{ gap: 2, minWidth: 0, flex: 1 }}>
+              <span className="tiny secondary ellipsis">
+                {post.number ? `#${post.number} · ` : ''}{post.platform} · {post.content_type}
+              </span>
+              <span className="sheet-date">{formatPostDate(post.publish_date)}</span>
+            </div>
             <button className="btn btn-ghost icon-btn" onClick={onClose} aria-label="Bezárás"><CloseIcon /></button>
+          </div>
+          <div className="sheet-head-bottom">
+            <span className={`pill ${STATUS[post.status].cls}`}>{STATUS[post.status].label}</span>
+            {nav && <PostNav nav={nav} />}
           </div>
         </div>
 
