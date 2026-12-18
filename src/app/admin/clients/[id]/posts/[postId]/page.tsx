@@ -21,8 +21,8 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   ]);
   if (!client || !post) notFound();
 
-  const urls = await signPaths(supabase, [post.visual_path, post.video_path, ...(comments ?? []).flatMap((c) => c.attachments ?? [])].filter((x): x is string => !!x));
-  const withMedia = { ...post, visual_url: post.visual_path ? urls.get(post.visual_path) ?? null : null, video_src: post.video_path ? urls.get(post.video_path) ?? null : null, comments: comments ?? [] };
+  const urls = await signPaths(supabase, [post.visual_path, post.video_path, ...(post.slides ?? []), ...(comments ?? []).flatMap((c) => c.attachments ?? [])].filter((x): x is string => !!x));
+  const withMedia = { ...post, visual_url: post.visual_path ? urls.get(post.visual_path) ?? null : null, video_src: post.video_path ? urls.get(post.video_path) ?? null : null, slide_urls: (post.slides ?? []).map((s) => urls.get(s)).filter((u): u is string => !!u), comments: comments ?? [] };
   const month = post.publish_date.slice(0, 7);
 
   return (

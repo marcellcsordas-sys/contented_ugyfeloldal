@@ -249,6 +249,7 @@ export type PostInput = {
   format: string;
   is_video: boolean;
   visual_path: string | null;
+  slides?: string[];
   visual_headline: string | null;
   caption: string;
   internal_note: string | null;
@@ -263,12 +264,13 @@ export async function savePost(clientId: string, postId: string | null, input: P
 
   if (postId) {
     // Ha új fájl jött, a régit töröljük a tárhelyről
-    const { data: old } = await supabase.from('posts').select('visual_path').eq('id', postId).single();
+    const { data: old } = await supabase.from('posts').select('visual_path, slides').eq('id', postId).single();
     const { error } = await supabase.from('posts').update(row).eq('id', postId);
     if (error) return { ok: false, error: error.message };
-    if (old?.visual_path && old.visual_path !== input.visual_path) {
-      await supabase.storage.from('media').remove([old.visual_path]);
-    }
+    const keep = new Set([input.visual_path, ...(input.slides ?? [])].filter(Boolean));
+    const gone = [old?.visual_path, ...((old?.slides as string[] | null) ?? [])]
+      .filter((x): x is string => !!x && !keep.has(x));
+    if (gone.length) await supabase.storage.from('media').remove(gone);
     revalidatePath(`/admin/clients/${clientId}`);
     revalidatePath('/portal');
     return { ok: true, id: postId };
@@ -295,10 +297,11 @@ export async function setStatusAdmin(clientId: string, postId: string, status: P
 
 export async function deletePost(clientId: string, postId: string): Promise<Result> {
   const { supabase } = await requireAdmin();
-  const { data: old } = await supabase.from('posts').select('visual_path').eq('id', postId).single();
+  const { data: old } = await supabase.from('posts').select('visual_path, slides').eq('id', postId).single();
   const { error } = await supabase.from('posts').delete().eq('id', postId);
   if (error) return { ok: false, error: error.message };
-  if (old?.visual_path) await supabase.storage.from('media').remove([old.visual_path]);
+  const files = [...new Set([old?.visual_path, ...((old?.slides as string[] | null) ?? [])].filter((x): x is string => !!x))];
+  if (files.length) await supabase.storage.from('media').remove(files);
   revalidatePath(`/admin/clients/${clientId}`);
   revalidatePath('/portal');
   return { ok: true };

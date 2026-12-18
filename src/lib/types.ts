@@ -61,6 +61,7 @@ export type Post = {
   internal_note: string | null;
   video_url: string | null;
   video_path: string | null;
+  slides?: string[];
   status: PostStatus;
   revision_count: number;
 };
@@ -77,7 +78,7 @@ export type Comment = {
   attachment_urls?: string[];
 };
 
-export type PostWithMedia = Post & { visual_url: string | null; video_src: string | null; comments: Comment[] };
+export type PostWithMedia = Post & { visual_url: string | null; video_src: string | null; slide_urls?: string[]; comments: Comment[] };
 
 export type AdReport = {
   id: string;

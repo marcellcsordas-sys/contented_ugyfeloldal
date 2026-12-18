@@ -33,7 +33,7 @@ export async function loadMonthPosts(supabase: Supa, clientId: string, month: st
     : { data: [] as Comment[] };
 
   const urls = await signPaths(supabase, [
-    ...list.flatMap((p) => [p.visual_path, p.video_path]),
+    ...list.flatMap((p) => [p.visual_path, p.video_path, ...(p.slides ?? [])]),
     ...(comments ?? []).flatMap((c) => c.attachments ?? []),
   ].filter((x): x is string => !!x));
 
@@ -43,6 +43,7 @@ export async function loadMonthPosts(supabase: Supa, clientId: string, month: st
     internal_note: null,
     visual_url: p.visual_path ? urls.get(p.visual_path) ?? null : null,
     video_src: p.video_path ? urls.get(p.video_path) ?? null : null,
+    slide_urls: (p.slides ?? []).map((s) => urls.get(s)).filter((u): u is string => !!u),
     comments: (comments ?? []).filter((c) => c.post_id === p.id).map((c) => ({
       ...c,
       attachment_urls: (c.attachments ?? []).map((a) => urls.get(a)).filter((u): u is string => !!u),

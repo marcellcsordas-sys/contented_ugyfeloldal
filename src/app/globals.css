@@ -575,3 +575,21 @@ a.asset-name:hover { text-decoration: underline; }
   .link-btn.tiny { padding: 10px 0 10px 12px; margin: -10px 0; }
   .tc-chip { padding: 6px 12px; line-height: 20px; }
 }
+
+/* Lapozós poszt */
+.slides { position: absolute; inset: 0; touch-action: pan-y; }
+.slides img { opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.slides img.on { opacity: 1; }
+.slide-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.slide-arrow:hover { background: rgba(0,0,0,0.75); }
+.slide-arrow.prev { left: 10px; }
+.slide-arrow.next { right: 10px; }
+.slide-count { position: absolute; top: 12px; right: 12px; z-index: 2; font-size: 12px; line-height: 16px; font-weight: 500; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; }
+.slide-dots { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 2; display: flex; justify-content: center; gap: 5px; }
+.slide-dots span { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.4); }
+.slide-dots span.on { background: #fff; }
+.slide-badge { position: absolute; bottom: 12px; right: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; padding: 3px 7px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; }
+@media (max-width: 720px) {
+  .slide-arrow { width: 40px; height: 40px; }
+  .slide-badge { bottom: 6px; right: 6px; font-size: 10.5px; padding: 2px 6px; }
+}
